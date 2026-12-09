@@ -78,6 +78,11 @@ body.reveal [data-p], body.reveal [data-p] * { color: rgba(220, 40, 40, .55) !im
 /* Rows: a label (About, Practices, a project's name, a credit) and its text */
 .row { display: grid; grid-template-columns: 34.5% 1fr; padding: calc(1.35em * var(--vgap, 1)) 0 calc(1.15em * var(--vgap, 1)); font-size: calc(var(--base) * var(--fs-about)); }
 .row .lab { font-size: 1em; font-weight: inherit; line-height: 1.33; }
+/* About with a portrait: the photo in the label's column, after the label (phone: above the text, see below) */
+.row.aprow .lab { grid-column: 1; grid-row: 1; }
+.row.aprow .body { grid-column: 2; grid-row: 1; }
+.aph { grid-column: 1; grid-row: 1; justify-self: end; align-self: start; display: block; width: calc(100% - 4.6em); max-width: 260px; height: auto;
+       margin: .25em 1.6em 0 0; object-fit: cover; -webkit-user-drag: none; user-select: none; }
 .row.it .lab, .row.head .lab { font-style: italic; }
 .txt { line-height: 1.33; text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
 .txt + .txt { margin-top: .75em; }
@@ -237,6 +242,8 @@ body.grid-closed .vrule { top: var(--hh); bottom: 0; }   /* runs from the header
                    background: var(--bg); box-shadow: 0 60px 0 var(--bg); }
   .plist a { padding-right: 0; }
   .row { grid-template-columns: 30% 1fr; }
+  .aph { grid-column: 2; grid-row: 1; justify-self: start; width: 62%; max-width: none; margin: .2em 0 1.2em; }
+  .row.aprow .body { grid-row: 2; }
   .frame { left: calc(var(--fl) - 1.6vw); width: calc(var(--fw) + 3.2vw); }
   /* Project: the menu and the title, then the cover, then the description, then the other pictures */
   #M:not(.home) { display: flex; flex-flow: row wrap; column-gap: var(--gap); align-content: flex-start; }

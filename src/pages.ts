@@ -1,6 +1,6 @@
 // Pages: the text column, pictures and metadata for each address. Pure: used in the browser and at build time
 // (to write a real HTML page per address for search engines and link previews).
-import { norm, share, big, isVideo, type Media } from "./media";
+import { norm, share, big, thumb, isVideo, type Media } from "./media";
 
 export interface Project {
   slug: string;
@@ -82,7 +82,7 @@ export function prepare(files: [string, Omit<Project, "slug">][]): Project[] {
     .sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || a.title.localeCompare(b.title));
 }
 
-export function makePages(PROJECTS: Project[], SITE: Site) {
+export function makePages(PROJECTS: Project[], SITE: Site, RATIOS: Record<string, string> = {}) {   // RATIOS: pictures' proportions, when known
   const projectPath = (p: Project) => `/work/${p.slug}/`;
   const coverOf = (p: Project) => p.cover || p.media[0];
   const WORK = PROJECTS.filter(p => !p.personal), PERSONAL = PROJECTS.filter(p => p.personal);
@@ -149,8 +149,12 @@ export function makePages(PROJECTS: Project[], SITE: Site) {
   const aboutHTML = () => {
     const a = SITE.about;
     const contact = a.contact.map(c => c.url ? `<a href="${esc(linkOf(c.url))}" target="_blank" rel="noopener">${esc(c.label)}</a>` : esc(c.label)).join(", ");
+    // The portrait (About → Portrait in the admin) sits between the label and the text (phone: above the text).
+    const pm = a.portrait ? norm(a.portrait) : "", ratio = pm && RATIOS[pm];
+    const photo = pm ? `<img class="aph" src="${big(pm)}" srcset="${thumb(pm)} 300w, ${big(pm)} 1600w" sizes="(max-width: 760px) 50vw, 14vw" alt="Portrait of ${esc(NAME)}" decoding="async"${ratio ? ` style="aspect-ratio:${ratio}"` : ""}>` : "";
+    const text = a.text.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => `<p class="txt" data-p>${inline(t)}</p>`).join("");
     return `<div class="about">
-          ${row("About", a.text.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => `<p class="txt" data-p>${inline(t)}</p>`).join(""))}
+          ${photo ? `<div class="row aprow"><span class="lab" data-p>About</span>${photo}<div class="body">${text}</div></div>` : row("About", text)}
           ${row("Practices", `<p class="txt" data-p>${a.practice.map(inline).join(", ")}.</p>`, " ruled it")}
           ${a.contact.length ? row("Contact", `<p class="txt" data-p>${contact}</p>`, " it") : ""}
           <p class="copy acopy">© ${new Date().getFullYear()} ${esc(NAME)}. All rights reserved.</p>
